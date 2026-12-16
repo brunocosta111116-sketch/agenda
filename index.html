@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda de aulas</title>
+<meta name="claude:search" content="Agenda mensal de horários para marcar aulas particulares, como aulas de tráfego pago. O visitante navega pelos meses, clica num dia e vê os horários livres, escolhe um e envia o pedido de agendamento pelo WhatsApp com a mensagem pronta. Visual monocromático em preto, branco e cinza, parecido com uma página de agendamento online tipo Calendly.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0e0e;--ink:#fff;--soft:#bdbdbd;--rose:#fff;--dusk:#7a7a7a;--card:#181818;--card2:#242424;--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.band{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px;margin-bottom:clamp(20px,3vw,36px)}
+h1{font:300 clamp(36px,6vw,52px)/1.05 "Inter Tight",Inter,sans-serif;margin:0;letter-spacing:-.02em}
+header p{margin:6px 0 0;color:var(--soft);max-width:52ch}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--soft);font-size:14px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:0;background:var(--c)}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(16px,2.5vw,32px);align-items:start}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.cal,.side{background:var(--card);border-radius:20px;padding:clamp(14px,2.4vw,28px)}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.mhead h2{font:500 clamp(24px,3.4vw,32px)/1.1 "Inter Tight",Inter,sans-serif;margin:0}
+.nav{display:flex;gap:8px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.nav button{width:44px;height:44px;border-radius:50%;background:var(--card2);font-size:20px;line-height:1}
+.nav button:disabled{opacity:.3;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,.8vw,8px)}
+.wd{text-align:center;font-size:13px;color:var(--dusk);padding-bottom:4px}
+.day{width:100%;padding:0;aspect-ratio:1/1.05;min-height:44px;overflow:hidden;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--card2);position:relative}
+.day b{font:500 clamp(16px,2.4vw,22px)/1 "Inter Tight",Inter,sans-serif}
+.day small{font-size:13px;line-height:1;color:var(--rose)}
+.day small i{font-style:normal}
+.day small .n{display:none}
+@media(max-width:560px){.day small i{display:none}.day small .n{display:inline}}
+.day.off{background:transparent;color:rgba(255,255,255,.28);cursor:default}
+.day.full small{color:var(--dusk)}
+.day.free:hover{background:#333}
+.day.sel{background:var(--rose);color:#0e0e0e}
+.day.sel small{color:#0e0e0e}
+.day.today::after{content:"";position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.day.sel.today::after{background:#0e0e0e}
+.pad{visibility:hidden}
+.side h3{font:500 clamp(22px,3vw,28px)/1.15 "Inter Tight",Inter,sans-serif;margin:0 0 4px}
+.side .sub{color:var(--soft);margin:0 0 18px;font-size:15px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.slot{height:48px;border-radius:12px;border:1.5px solid var(--rose);color:var(--rose);font-weight:600;font-size:16px}
+.slot:hover{background:rgba(255,255,255,.1)}
+.slot.sel{background:var(--rose);color:#0e0e0e}
+.slot:disabled{border-color:var(--line);color:rgba(255,255,255,.3);text-decoration:line-through;cursor:default;background:none}
+.empty{color:var(--soft);padding:20px 0}
+.book{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);display:grid;gap:14px}
+.book[hidden]{display:none}
+.lbl{font-size:14px;color:var(--soft);display:block;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;background:var(--card2);font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:#0e0e0e;font-weight:600}
+input{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:16px Inter,sans-serif;padding:0 14px}
+input::placeholder{color:#8a8a8a}
+.sum{background:var(--card2);border-radius:14px;padding:14px 16px;font-size:15px}
+.sum strong{display:block;font-size:18px;font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:8px}
+.go{flex:1 1 200px;display:inline-flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;background:var(--rose);color:#0e0e0e;font-weight:600;text-decoration:none;font-size:16px;padding:0 18px}
+.go[hidden]{display:none}
+.ghost{flex:0 1 auto;min-height:52px;border-radius:14px;border:1.5px solid var(--line);padding:0 18px;font-weight:500}
+.note{font-size:13px;color:var(--soft);margin:0}
+footer{color:var(--dusk);font-size:14px;margin-top:28px}
+@media(prefers-reduced-motion:no-preference){.day,.slot,.chip{transition:background .15s,color .15s}}
+</style>
+</head>
+<body>
+<div class="band">
+  <header>
+    <div>
+      <h1>Agenda de aulas</h1>
+      <p>Escolha um dia no calendário, veja os horários livres e mande seu pedido de agendamento pelo WhatsApp.</p>
+    </div>
+    <div class="legend">
+      <span style="--c:var(--rose)">Com horários livres</span>
+      <span style="--c:var(--dusk)">Lotado</span>
+      <span style="--c:rgba(255,255,255,.25)">Sem aula</span>
+    </div>
+  </header>
+  <main>
+    <section class="cal" aria-label="Calendário">
+      <div class="mhead">
+        <h2 id="mes">Mês</h2>
+        <div class="nav">
+          <button id="prev" aria-label="Mês anterior">‹</button>
+          <button id="next" aria-label="Próximo mês">›</button>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+    <aside class="side" id="side" aria-live="polite">
+      <h3 id="dtitle">Escolha um dia</h3>
+      <p class="sub" id="dsub">Horários de Brasília · aulas de <span id="dur">60</span> minutos</p>
+      <div class="slots" id="slots"></div>
+      <form class="book" id="book" hidden>
+        <div>
+          <span class="lbl">Qual aula?</span>
+          <div class="chips" id="tipos"></div>
+        </div>
+        <div>
+          <label class="lbl" for="nome">Seu nome</label>
+          <input id="nome" autocomplete="name" placeholder="Como você se chama?">
+        </div>
+        <div class="sum" id="sum"></div>
+        <div class="cta">
+          <a class="go" id="go" href="#" target="_blank" rel="noopener">Agendar pelo WhatsApp</a>
+          <button type="button" class="ghost" id="copy">Copiar mensagem</button>
+        </div>
+        <p class="note" id="note">O horário só fica garantido depois da confirmação.</p>
+      </form>
+    </aside>
+  </main>
+  <footer>Horários sujeitos a confirmação. Dúvidas? Chame no WhatsApp.</footer>
+</div>
+<script>
+{
+/* ============ CONFIGURAÇÃO DA AGENDA ============
+   whatsapp: número com DDI e DDD, só dígitos (ex.: 5511999999999)
+   semana: horários de início em cada dia da semana (0 = domingo ... 6 = sábado)
+   folgas: dias inteiros sem aula (AAAA-MM-DD)
+   ocupados: horários já marcados em cada dia ("todos" = dia inteiro ocupado)
+   especiais: dias com horários diferentes do normal (substitui a semana)
+*/
+const FIXOS = ["08:00","09:00","10:00","11:00","12:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00"];
+const CONFIG = {
+  whatsapp: "5585998375917",
+  duracao: 60,
+  antecedenciaHoras: 2,
+  mesesAFrente: 3,
+  tipos: ["Tráfego pago", "Outra aula"],
+  semana: {0: FIXOS.filter(t => t < "17:00"), 1: FIXOS, 2: FIXOS, 3: FIXOS, 4: FIXOS, 5: FIXOS, 6: FIXOS},
+  folgas: ["2026-12-24","2026-12-25","2026-12-31","2027-01-01"],
+  ocupados: {
+    "2026-12-16": ["19:00","20:00"],
+    "2026-12-17": ["19:00","20:00"],
+    "2026-12-18": "todos",
+    "2026-12-19": ["19:00","20:00","21:00"]
+  },
+  especiais: {}
+};
+/* ================================================ */
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const key = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const WD = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+const fmtMes = new Intl.DateTimeFormat("pt-BR",{month:"long",year:"numeric"});
+const fmtDia = new Intl.DateTimeFormat("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const now = new Date();
+const today = new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const first = new Date(today.getFullYear(),today.getMonth(),1);
+const last = new Date(today.getFullYear(),today.getMonth()+CONFIG.mesesAFrente-1,1);
+const limite = new Date(now.getTime()+CONFIG.antecedenciaHoras*3600e3);
+
+let view = new Date(first), selDay = null, selSlot = null, tipo = CONFIG.tipos[0];
+
+const endTime = t => { const [h,m]=t.split(":").map(Number); const x=h*60+m+CONFIG.duracao; return pad(Math.floor(x/60)%24)+":"+pad(x%60); };
+
+function slotsOf(d){
+  const k = key(d);
+  if (d < today || CONFIG.folgas.includes(k)) return [];
+  const base = CONFIG.especiais[k] || CONFIG.semana[d.getDay()] || [];
+  const busy = CONFIG.ocupados[k] === "todos" ? base : (CONFIG.ocupados[k] || []);
+  return base.map(t => {
+    const [h,m] = t.split(":").map(Number);
+    const at = new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m);
+    return {t, free: !busy.includes(t) && at >= limite};
+  }).filter(s => {
+    const [h,m] = s.t.split(":").map(Number);
+    return new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m) >= limite;
+  });
+}
+const freeCount = d => slotsOf(d).filter(s=>s.free).length;
+
+function renderCal(){
+  $("mes").textContent = cap(fmtMes.format(view));
+  $("prev").disabled = view <= first;
+  $("next").disabled = view >= last;
+  const y = view.getFullYear(), m = view.getMonth();
+  const lead = new Date(y,m,1).getDay(), n = new Date(y,m+1,0).getDate();
+  let h = WD.map(w=>`<div class="wd">${w}</div>`).join("") + Array(lead).fill('<div class="pad"></div>').join("");
+  for (let i=1;i<=n;i++){
+    const d = new Date(y,m,i), all = slotsOf(d), f = all.filter(s=>s.free).length;
+    const isSel = selDay && key(d)===key(selDay);
+    let cls = "day", info = "";
+    if (!all.length) cls += " off";
+    else if (f===0){ cls += " full"; info = "<small><span class=\"n\">0</span><i>lotado</i></small>"; }
+    else { cls += " free"; info = `<small>${f}<i> ${f>1?"livres":"livre"}</i></small>`; }
+    if (key(d)===key(today)) cls += " today";
+    if (isSel) cls += " sel";
+    const off = cls.includes(" off");
+    h += `<button class="${cls}" data-d="${i}" ${off?'disabled':''} aria-label="${esc(fmtDia.format(d))}${off?', sem horários':', '+f+' horários livres'}"><b>${i}</b>${info}</button>`;
+  }
+  $("grid").innerHTML = h;
+}
+
+function renderSide(){
+  const box = $("slots");
+  if (!selDay){
+    $("dtitle").textContent = "Escolha um dia";
+    box.innerHTML = '<p class="empty">Toque num dia com horários livres no calendário.</p>';
+    $("book").hidden = true; return;
+  }
+  $("dtitle").textContent = cap(fmtDia.format(selDay));
+  const visible = slotsOf(selDay);
+  box.innerHTML = visible.length
+    ? visible.map(s=>`<button type="button" class="slot${selSlot===s.t?' sel':''}" data-t="${s.t}" ${s.free?'':'disabled'} aria-label="${s.t}${s.free?'':' ocupado'}">${s.t}</button>`).join("")
+    : '<p class="empty">Não há horários neste dia.</p>';
+  $("book").hidden = !selSlot;
+  if (selSlot) renderBook();
+}
+
+function msg(){
+  const nome = $("nome").value.trim();
+  return `Olá! ${nome?`Sou ${nome} e `:""}gostaria de agendar uma aula de ${tipo} para ${fmtDia.format(selDay)}, às ${selSlot} (até ${endTime(selSlot)}). Esse horário está disponível?`;
+}
+
+function renderBook(){
+  $("tipos").innerHTML = CONFIG.tipos.map(t=>`<button type="button" class="chip" aria-pressed="${t===tipo}" data-tipo="${esc(t)}">${esc(t)}</button>`).join("");
+  $("sum").innerHTML = `<strong>${esc(cap(fmtDia.format(selDay)))}</strong>${selSlot} às ${endTime(selSlot)} · ${esc(tipo)}`;
+  const go = $("go");
+  if (CONFIG.whatsapp){
+    go.hidden = false;
+    go.href = "https://wa.me/"+CONFIG.whatsapp.replace(/\D/g,"")+"?text="+encodeURIComponent(msg());
+  } else go.hidden = true;
+}
+
+function pickFirst(){
+  let d = new Date(today);
+  for (let i=0;i<120;i++){ if (freeCount(d)>0) return d; d = new Date(d.getFullYear(),d.getMonth(),d.getDate()+1); }
+  return null;
+}
+
+$("prev").addEventListener("click",()=>{ view = new Date(view.getFullYear(),view.getMonth()-1,1); renderCal(); });
+$("next").addEventListener("click",()=>{ view = new Date(view.getFullYear(),view.getMonth()+1,1); renderCal(); });
+$("grid").addEventListener("click",e=>{
+  const b = e.target.closest(".day"); if (!b || b.disabled) return;
+  selDay = new Date(view.getFullYear(),view.getMonth(),+b.dataset.d); selSlot = null;
+  renderCal(); renderSide();
+  if (window.matchMedia("(max-width:820px)").matches) $("side").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("slots").addEventListener("click",e=>{
+  const b = e.target.closest(".slot"); if (!b || b.disabled) return;
+  selSlot = b.dataset.t; renderSide();
+});
+$("tipos").addEventListener("click",e=>{
+  const b = e.target.closest(".chip"); if (!b) return;
+  tipo = b.dataset.tipo; renderBook();
+});
+$("nome").addEventListener("input",renderBook);
+$("book").addEventListener("submit",e=>e.preventDefault());
+$("copy").addEventListener("click",async()=>{
+  try { await navigator.clipboard.writeText(msg()); $("copy").textContent = "Copiada!"; }
+  catch { $("copy").textContent = "Não foi possível copiar"; }
+  setTimeout(()=>$("copy").textContent="Copiar mensagem",1800);
+});
+
+$("dur").textContent = CONFIG.duracao;
+selDay = pickFirst();
+if (selDay) view = new Date(selDay.getFullYear(),selDay.getMonth(),1);
+renderCal(); renderSide();
+}
+</script>
+</body>
+</html>
