@@ -17,6 +17,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-s
 header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px;margin-bottom:clamp(20px,3vw,36px)}
 h1{font:300 clamp(36px,6vw,52px)/1.05 "Inter Tight",Inter,sans-serif;margin:0;letter-spacing:-.02em}
 header p{margin:6px 0 0;color:var(--soft);max-width:52ch}
+header .price{color:var(--ink);font:400 clamp(18px,2.4vw,22px)/1.3 "Inter Tight",Inter,sans-serif;margin-top:10px}
+header .price strong{font-weight:500;font-size:1.35em}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--soft);font-size:14px}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:0;background:var(--c)}
 main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(16px,2.5vw,32px);align-items:start}
@@ -77,6 +79,7 @@ footer{color:var(--dusk);font-size:14px;margin-top:28px}
   <header>
     <div>
       <h1>Agenda de aulas</h1>
+      <p class="price"><strong id="preco">R$ 100</strong> por hora/aula</p>
       <p>Escolha um dia no calendário, veja os horários livres e mande seu pedido de agendamento pelo WhatsApp.</p>
     </div>
     <div class="legend">
@@ -133,6 +136,7 @@ const FIXOS = ["08:00","09:00","10:00","11:00","12:00","14:00","15:00","16:00","
 const CONFIG = {
   whatsapp: "5585998375917",
   duracao: 60,
+  preco: 100,
   antecedenciaHoras: 2,
   mesesAFrente: 3,
   tipos: ["Tráfego pago", "Outra aula"],
@@ -165,6 +169,7 @@ const limite = new Date(now.getTime()+CONFIG.antecedenciaHoras*3600e3);
 
 let view = new Date(first), selDay = null, selSlot = null, tipo = CONFIG.tipos[0];
 
+const real = "R$ " + CONFIG.preco.toLocaleString("pt-BR");
 const endTime = t => { const [h,m]=t.split(":").map(Number); const x=h*60+m+CONFIG.duracao; return pad(Math.floor(x/60)%24)+":"+pad(x%60); };
 
 function slotsOf(d){
@@ -228,7 +233,7 @@ function msg(){
 
 function renderBook(){
   $("tipos").innerHTML = CONFIG.tipos.map(t=>`<button type="button" class="chip" aria-pressed="${t===tipo}" data-tipo="${esc(t)}">${esc(t)}</button>`).join("");
-  $("sum").innerHTML = `<strong>${esc(cap(fmtDia.format(selDay)))}</strong>${selSlot} às ${endTime(selSlot)} · ${esc(tipo)}`;
+  $("sum").innerHTML = `<strong>${esc(cap(fmtDia.format(selDay)))}</strong>${selSlot} às ${endTime(selSlot)} · ${esc(tipo)} · ${real}`;
   const go = $("go");
   if (CONFIG.whatsapp){
     go.hidden = false;
@@ -267,6 +272,7 @@ $("copy").addEventListener("click",async()=>{
 });
 
 $("dur").textContent = CONFIG.duracao;
+$("preco").textContent = real;
 selDay = pickFirst();
 if (selDay) view = new Date(selDay.getFullYear(),selDay.getMonth(),1);
 renderCal(); renderSide();
