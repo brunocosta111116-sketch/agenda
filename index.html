@@ -80,7 +80,7 @@ footer{color:var(--dusk);font-size:14px;margin-top:28px}
     <div>
       <h1>Agenda de aulas</h1>
       <p class="price"><strong id="preco">R$ 100</strong> por hora/aula</p>
-      <p>Escolha um dia no calendário, veja os horários livres e mande seu pedido de agendamento pelo WhatsApp.</p>
+      <p>Escolha um dia no calendário, veja os horários livres e mande seu pedido de agendamento pelo WhatsApp. Marcação com no mínimo <span id="antec">2</span> dias de antecedência.</p>
     </div>
     <div class="legend">
       <span style="--c:var(--rose)">Com horários livres</span>
@@ -137,7 +137,7 @@ const CONFIG = {
   whatsapp: "5585998375917",
   duracao: 60,
   preco: 100,
-  antecedenciaHoras: 2,
+  antecedenciaDias: 2,
   mesesAFrente: 3,
   tipos: ["Tráfego pago", "Outra aula"],
   semana: {0: FIXOS.filter(t => t < "17:00"), 1: FIXOS, 2: FIXOS, 3: FIXOS, 4: FIXOS, 5: FIXOS, 6: FIXOS},
@@ -165,7 +165,7 @@ const now = new Date();
 const today = new Date(now.getFullYear(),now.getMonth(),now.getDate());
 const first = new Date(today.getFullYear(),today.getMonth(),1);
 const last = new Date(today.getFullYear(),today.getMonth()+CONFIG.mesesAFrente-1,1);
-const limite = new Date(now.getTime()+CONFIG.antecedenciaHoras*3600e3);
+const limite = new Date(today.getFullYear(),today.getMonth(),today.getDate()+CONFIG.antecedenciaDias);
 
 let view = new Date(first), selDay = null, selSlot = null, tipo = CONFIG.tipos[0];
 
@@ -273,6 +273,7 @@ $("copy").addEventListener("click",async()=>{
 
 $("dur").textContent = CONFIG.duracao;
 $("preco").textContent = real;
+$("antec").textContent = CONFIG.antecedenciaDias;
 selDay = pickFirst();
 if (selDay) view = new Date(selDay.getFullYear(),selDay.getMonth(),1);
 renderCal(); renderSide();
